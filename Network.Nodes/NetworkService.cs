@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Linq;
 
 namespace Network.Nodes
@@ -20,6 +21,7 @@ namespace Network.Nodes
             // If Not Found StartNodeId
             if (startNodeindex < 0)
             {
+                Trace.WriteLine($"Warning: Start node {startNodeId} not found in fromIds array");
                 return startNodeId;
             }
 

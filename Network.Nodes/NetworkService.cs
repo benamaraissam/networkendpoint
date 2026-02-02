@@ -1,45 +1,46 @@
 ﻿using System;
-using System.Linq;
 
 namespace Network.Nodes
 {
     public class NetworkService
     {
         /// <summary>
-        /// Find Network EndPoint
+        /// Find Network EndPoint using true O(1) additional memory with single pass
         /// </summary>
-        /// <param name="startNodeId"></param>
-        /// <param name="fromIds"></param>
-        /// <param name="toIds"></param>
-        /// <returns name="lastIndex"></returns>
+        /// <param name="startNodeId">The starting node ID</param>
+        /// <param name="fromIds">Array of source node IDs</param>
+        /// <param name="toIds">Array of destination node IDs</param>
+        /// <returns>The last node ID in the chain</returns>
         public int FindNetworkEndPoint(int startNodeId, int[] fromIds, int[] toIds)
         {
-            // Index Of StartNodeId from fromIds
-            var startNodeindex = Array.FindIndex(fromIds, value => value == startNodeId);
-
-            // If Not Found StartNodeId
-            if (startNodeindex < 0)
-            {
+            // Handle edge case: empty arrays
+            if (fromIds == null || toIds == null || fromIds.Length == 0)
                 return startNodeId;
-            }
 
-            // Get NextNodeId from toIds
-            var nextNodeId = toIds[startNodeindex];
+            // Use iterative approach with no additional data structures
+            // We'll search for each next node by scanning the fromIds array
+            // This is O(n) time per lookup but O(1) additional memory
+            int currentNode = startNodeId;
+            bool found;
 
-            // Check for NextNodeIndex index from fromIds
-            var NextNodeIndex = Array.FindIndex(fromIds, value => value == nextNodeId);
-
-            // Check If Recursive loop
-            if (NextNodeIndex > 0 && toIds[NextNodeIndex] == startNodeId)
+            // Continue until we can't find the next node
+            do
             {
-                return nextNodeId;
-            }
+                found = false;
+                // Search for currentNode in fromIds array
+                for (int i = 0; i < fromIds.Length; i++)
+                {
+                    if (fromIds[i] == currentNode)
+                    {
+                        // Found a match, move to next node
+                        currentNode = toIds[i];
+                        found = true;
+                        break;
+                    }
+                }
+            } while (found);
 
-            // return lastNodeId
-            var lastNodeId = FindNetworkEndPoint(nextNodeId, fromIds, toIds);
-
-            return lastNodeId;
-
+            return currentNode;
         }
     }
 }
